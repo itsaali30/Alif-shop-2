@@ -1,0 +1,103 @@
+:root {
+  --shop-primary: #0c831f;
+  --shop-primary-dark: #075e15;
+  --shop-accent: #f8cb46;
+  --shop-bg: #f4f6fb;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--shop-bg);
+  padding-bottom: 80px;
+}
+
+.shop-header {
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+}
+
+.category-pill {
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  white-space: nowrap;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.category-pill.active,
+.category-pill:hover {
+  background: var(--shop-primary);
+  color: #ffffff;
+  border-color: var(--shop-primary);
+}
+
+.product-card {
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+  height: 100%;
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.product-img {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+  padding: 12px;
+  background: #fafafa;
+}
+
+.btn-add-cart {
+  background: #f7fff9;
+  border: 1.5px solid var(--shop-primary);
+  color: var(--shop-primary);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 4px 14px;
+}
+
+.btn-add-cart:hover {
+  background: var(--shop-primary);
+  color: #ffffff;
+}
+
+.bottom-cart-bar {
+  position: fixed;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92%;
+  max-width: 520px;
+  background: var(--shop-primary);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 12px 18px;
+  box-shadow: 0 8px 24px rgba(12, 131, 31, 0.35);
+  z-index: 1040;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

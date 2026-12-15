@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" type="text/css" href="css/alif.css" />
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-signin-client_id" content="329273265898-s22m326kd3flkr7kbaehskfpudfg7ori.apps.googleusercontent.com" />
+  
+  <title>Alif Food Grocery Co Pvt Ltd</title>
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+  
+  <!-- External Libraries -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css" />
+<style>
+
+    
+.container2 {
+  
+  width: 100%;
+  height: 460px;  
+}
+ .custom-header {
+            background-color: #fff;
+            color: #66cc33;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            margin-top:20px;
+        }
+        .custom-footer {
+            background-color: #fff;
+            color: #66cc33;
+            text-align: center;
+            padding: 20px;
+            font-weight: bold;
+            margin-top:-125px;
+        }
+        /* Custom styles for card */
+        #card {
+            width: 100%;
+            max-width: 500px;
+            margin-top:-10px;
+            text-align: center;
+        }
+        #card img {
+            margin-top:-100px;
+            width: 100%;
+            height: auto;
+        }
+
+/* Fullscreen overlay */
+    .overlay {
+      height: 100%;
+      width: 100%;
+      position: fixed;
+      z-index: 1;
+      top: 0;
+      left: 0;
+      background-color: rgba(109, 199, 112);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay-content {
+      color: white;
+      text-align: center;
+      font-size: 36px;
+    }
+
+    /* Bouncing animation */
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+      }
+      40% {
+        transform: translateY(90px);
+      }
+      60% {
+        transform: translateY(-5px);
+      }
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .overlay-content img {
+      max-width: 100%;
+      height: 150%; 
+      animation: bounce 2s infinite; 
+    }
+    
+  .nav-link i {
+    font-size: 24px;
+  }
+  .nav-link p {
+    margin: 0;
+    font-size: 12px;
+  }
+  .search-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+      
+            padding: 15px;
+            width: 90%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+#uicon0{
+    width: 260px;
+  height: 260px;
+}
+#uicon i{
+  width: 240px;
+  height: 240px;
+  font-size: 180px;
+  color: #66cc33;
+  border-radius: 90%;
+  
+  /* Centering */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Shadow */
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.3);
+  
+  /* Animated multi-color shadow and color */
+  animation: colorMove 5s infinite;
+
+  /* Additional styling */
+  margin: 20px auto;
+  text-align: center;
+}
+#uicon img{
+  width: 240px;
+  height: 240px;
+  font-size: 180px;
+  color: #66cc33;
+  border-radius: 90%;
+  
+  /* Centering */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  /* Shadow */
+  box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.3);
+  
+  /* Animated multi-color shadow and color */
+  animation: colorMove 5s infinite;
+
+  /* Additional styling */
+  margin: 20px auto;
+  text-align: center;
+}
+
+
+
+@keyframes colorMove {
+  0% {
+      font-size: 180px;
+      width: 240px;
+    height: 24px;
+    color:#66cc33;
+    background-color: #ff9933; /* Saffron */
+    box-shadow: 0 0 20px #ff9933, 0 0 40px #ff9933, 0 0 60px #ff9933;
+  }
+  33% {
+      font-size: 60px;
+      width: 130px;
+    height: 130px;
+    background-color: #ffffff; /* White */
+    box-shadow: 0 0 20px #ffffff, 0 0 40px #ffffff, 0 0 60px #ffffff;
+  }
+  66% { 
+  font-size: 180px;
+  width: 240px;
+    height: 240px;
+    color:white;
+    background-color: #66cc33; /* Green */
+    box-shadow: 0 0 20px #66cc33, 0 0 40px #66cc33, 0 0 60px #66cc33;
+  }
+  100% {
+      font-size: 10px;
+      width: 20px;
+    height: 20px;
+    color:#66cc33;
+    background-color: #ff9933; /* Back to Saffron */
+    box-shadow: 0 0 20px #ff9933, 0 0 40px #ff9933, 0 0 60px #ff9933;
+  }
+}
+
+
+
+.offcanvas-title h5{
+     
+    font-size: 24px; /* Adjust the size as needed */
+    text-align: center;
+}
+
+    
+/* Set the initial width and position for the offcanvas */
+#offcanvasResponsive {
+  width: 50%; /* Slide 20% from the right */
+  right: -50%; /* Hide it initially by placing it off-screen */
+  transition: right 0.4s ease; /* Add a smooth slide effect */
+  position: fixed;
+  top: 0;
+  height: 100%;
+  background-color: white; /* Or any background color */
+  z-index: 1045; /* Ensure it's on top */
+}
+
+/* Show the offcanvas when the class "show" is added */
+#offcanvasResponsive.show {
+  right: 0; /* Slide into view */
+}
+ .offcanvas-footer {
+    position: fixed;
+    bottom: 0;
+    width: 47%;
+    
+    padding: 10px;
+    text-align: center;
+}
+ /*end*/
+ /* Styling with ID */
+ 
+/* profile card */
+
+.icon-spacing {
+    margin-right: 8px; /* Space between icon and text */
+}
+
+.heading-spacing {
+    margin-bottom: 20px; /* Space between headings */
+}
+
+#ph1{
+    text-align: left;
+    padding-top: 50px;
+}
+
+.card-img-top{
+    left:0%l
+      display:flex;
+    
+    object-fit: cover;
+}
+#card2 {
+    width: 80%;
+    height: 840px;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    text-align: 0;
+    margin: 40px auto;
+    background-color: #c2fa7d;
+    position: relative;
+    overflow: hidden;
+    
+    
+    
+  }
+  /*profile */
+
+#card2,#ph1{
+    --border-size: 4px;
+    --border-angle: 0turn;
+
+    background-image: conic-gradient(from var(--border-angle), #ffffff, #FFFFFF), conic-gradient(from var(--border-angle), white 20%, #66cc33, #f03);
+
+    background-size: calc(100% - (var(--border-size) * 2)) calc(100% - (var(--border-size) * 2)), cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    -webkit-animation: bg-spin 3s linear infinite;
+    animation: bg-spin 3s linear infinite;
+}
+
+@-webkit-keyframes bg-spin {
+    to {
+        --border-angle: 2turn;
+    }
+}
+
+@keyframes bg-spin {
+    to {
+        --border-angle: 1turn;
+    }
+}
+
+
+
+@property --border-angle {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 0turn;
+}
+  #card2-img {
+    width: 80px;
+    height: 80px;
+    position: absolute;
+    top:  20px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #4CAF50;
+    background-color: #fff;
+  }
+
+  #input-field {
+    width: 100%;
+    padding: 12px;
+    margin: 20px 0;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 16px;
+  }
+
+  #card-content {
+    padding-top: 20px;
+  }
+#card-content2 {
+    padding-top: 10px;
+  }
+
+  #send-btn, #verify-btn {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background-color 0.3s ease;
+  }
+
+  #send-btn:hover, #verify-btn:hover {
+    background-color: #45a049;
+  }
+
+  #verify-btn {
+    background-color: #FF5722;
+  }
+
+  #verify-btn:hover {
+    background-color: #e64a19;
+  }
+
+
+
+ 
+  /* Adding a Google Sign-In button style */
+  .g_id_signin {
+    width: 205px;
+    padding: 2px;
+    
+    background-color: #66cc33;
+    
+    
+    border-radius: 6px;
+    
+    
+    margin:20px auto;
+  }
+
+  .g_id_signin:hover {
+    background-color: #66cc33;
+  }
+  .brand{
+      
+      display:flex;
+      border: 1px solid #66cc33;
+      
+  }
+  .brand  h1{
+      text-align: center;
+      margin-left :40px;
+      color:#66cc33;
+  }
+  .brand i {
+      color:#66cc33;
+  }
+  
+  /* Ads homes */
+  .carousel-indicators{
+      max-height: 120px;
+      object-fit: cover;
+      position: absolute;
+  }
+  .carousel-inner img {
+    max-width: 240px;
+    max-height: 120px;
+    object-fit: cover;
+  }
+ 
+
+  .carousel-item img {
+    max-height: 200px;
+    object-fit: cover;
+  }
+   .carousel-caption {
+      position: absolute;
+      right: 10px;
+      top: 15%;
+      text-align: right;
+      
+    }
+
+    .carousel-caption h3, .carousel-caption p {
+      color: #2a2b2a;
+      font-size: 24px;
+      font-weight: bold;
+      
+      margin-top:0;
+    }
+/* MARTLIST STYLE*/
+ .container {
+    margin-top:20px;
+  position: absolute;
+  width: 60vw;
+  height: 27vh;
+  display: flex;   
+  
+  
+  
+}
+
+ .cards {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #66cc33;
+  background-color: #fff;
+  width: 200px;
+  height: 220px;
+  position: absolute;
+  border: 0px solid #66cc33;
+  animation: move 20s infinite;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+#homeL .card-img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+#homeL .card-content {
+  text-align: center;
+}
+.discount {
+  color: orange;
+  font-weight: bold;
+}
+.box1 {
+  animation-delay: 0s;
+}
+.box2 {
+  animation-delay: 5s;
+}
+.box3 {
+  animation-delay: 10s;
+}
+.box4 {
+  animation-delay: 15s;
+}
+
+/* Keyframes for clockwise movement */
+@keyframes move {
+  0% {
+    left: 15%;
+    top: 0;
+  }
+  25% {
+    left: 90%;
+    top: 0;
+  }
+  50% {
+    left: 90%;
+    top: 90%;
+  }
+  75% {
+    left: 15%;
+    top: 90%;
+  }
+  100% {
+    left: 15%;
+    top: 0;
+  }
+}
+
+</style>
+  
+</head>
+
+<body>
+
+<div id="app">
+  <!-- Splash screen -->
+  <div v-if="showSplash" class="overlay">
+    <div class="overlay-content">
+      <img class="bouncing" src="https://res.cloudinary.com/mandmshop/image/upload/v1726044537/logo1.png" alt="Logo">
+      <h3>Alif Food & Grocery Mart</h3>
+    </div>
+  </div>
+  <!-- Slide screen -->
+<nav class="navbar fixed-top navbar-light my-2 m-1"> 
+ <div class="container-fluid justify-content-between"> <div></div> 
+  <i class="fas fa-user fa-2x" data-bs-toggle="offcanvas" data-bs-target="#offcanvasResponsive" aria-controls="offcanvasResponsive" style="color:#66cc33;">
+  </i>
+ </div>
+</nav> 
+ 
+  <!-- Side menu -->
+<div class="offcanvas-sm offcanvas-end" tabindex="-2" id="offcanvasResponsive" aria-labelledby="offcanvasResponsiveLabel">
+<header class="brand"><i class="fas fa-home fa-2x my2"></i><h1 class="header my-1">AlifMart</h1></header>
+<div id="uicon0">
+    <div id="uicon" class="offcanvas-header"v-if="!$store.state.islog">
+        <i  class="fas fa-user" style="color:#66cc33; ">
+        </i> 
+    </div>
+    <div id="uicon" class="offcanvas-header" v-if="$store.state.islog">
+        <img :src="$store.state.G_img" alt="User Image" />
+        </i> 
+    </div>
+    </div>
+
+
+<div class="offcanvas-body">
+    <h5 
+  style="font-size: 24px; text-align: center;" 
+  class="offcanvas-title" 
+  id="offcanvasResponsiveLabel" 
+  v-if="$store.state.islog">
+  {{ $store.state.G_name ? $store.state.G_name : 'guest' }}
+</h5>    
+ <!-- google-login --> 
+<logout-component v-if="$store.state.islog"> </logout-component>
+
+<login-component v-if="!$store.state.islog"></login-component>
+              
+      <router-link v-else to="/profile" class="btn btn-outline-success w-100 mb-3">
+        <i class="fas fa-sign-in-alt"></i> Profile
+      </router-link>   
+      <router-link to="/address" class="btn btn-outline-primary w-100 mb-3" v-if="$store.state.islog">
+        <i class="fas fa-map-marker-alt"></i> Address
+      </router-link>
+      <router-link to="/orders" class="btn btn-outline-info w-100 mb-3"v-if="$store.state.islog">
+        <i class="fas fa-box"></i> Orders
+      </router-link>
+      <router-link to="/ordershistory" class="btn btn-outline-info w-100 mb-3" v-if="$store.state.islog">
+        <i class="fas fa-history"></i> Orders history
+      </router-link>
+      <div id="uicon2" class="offcanvas-footer">
+      <router-link to="/contact" class="btn btn-outline-warning w-100 mb-3">
+      <i class="fas fa-envelope">
+      </i> Contact Us
+      </router-link>      
+  </div>
+  
+  </div>
+  
+     
+</div>
+
+  
+  <!-- menubar -->
+  <nav class="navbar fixed-bottom navbar-light bg-light">
+    <div class="container-fluid justify-content-around">
+    <router-link to="/" class="nav-link text-center">
+        <i class="fas fa-home" style="color:#66cc33;"></i>
+        <p>AlifMart</p>      
+</router-link>
+      <router-link to="/grocery" class="nav-link text-center">
+      <i class="fas fa-shopping-basket" style="color:#66cc33;"></i>
+        <p>Grocery</p>
+      </router-link>
+      <router-link to="/restaurant" class="nav-link text-center">
+        <i class="fas fa-utensils" style="color:#66cc33;"></i>
+        <p>Restaurant</p>
+      </router-link>
+  
+      
+      <router-link to="/vegetable" class="nav-link text-center">
+        <i class="fas fa-carrot" style="color:#66cc33;"></i>
+        <p>Vegetable</p>
+      </router-link>
+      <router-link to="/fresh-meat" class="nav-link text-center">
+      <i class="fas fa-drumstick-bite" style="color:#66cc33;"></i>
+        <p>Fresh Meat</p>
+      </router-link>
+      <router-link to="/cart" class="nav-link text-center">
+        <i class="fas fa-shopping-cart" style="color:#66cc33;"></i>
+        <p>Carts</p>
+      </router-link>
+    </div>
+  </nav>
+  <router-view></router-view>
+</div>
+  <!-- axios JS -->
+  <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Vue, Vue Router, Vuex, and Google Sign-In -->
+  <script src="https://cdn.jsdelivr.net/npm/vue@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vue-router@3/dist/vue-router.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vuex@3.6.2/dist/vuex.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- Login page -->
+
+<script type="text/x-template" id="profilet">
+<div>
+  <div id="card2" v-if="!$store.state.isauth">
+  <img class="card-img-top" src="https://i.imgur.com/K7A78We.jpg" alt="Card image cap">
+    <img src="https://res.cloudinary.com/mandmshop/image/upload/v1726134913/R_prev_ui_bectvx.png" alt="Login" id="card2-img" v-if="!$store.state.islog" />
+    <img :src="$store.state.G_img" alt="User Image" v-if="$store.state.islog" id="card2-img"/>
+    
+    <div id="card-content" v-if="!otpSent">
+      <h3>Name:{{ $store.state.G_name }}</h3>
+<h3>email:{{ $store.state.G_email }}</h3>
+<h3>long-lattude:{{ $store.state.G_email }}</h3>
+
+
+     <div class="m4">
+  <div style="display: flex; align-items: center; margin-bottom: 15px;">
+    <i class="fas fa-phone" style="color: #66cc33; margin-right: 10px;"></i>
+    <input type="tel" v-model="$store.state.G_num" placeholder="Enter mobile number" id="input-field" maxlength="10" />
+  </div>
+</div>
+
+<div class="m4">
+  <div style="display: flex; align-items: center;">
+    <i class="fas fa-map" style="color: #66cc33; margin-right: 10px;"></i>
+    <input type="textarea" v-model="$store.state.Gadress" placeholder="Enter Your full address" id="input-field" minlength="50" />
+  </div>
+</div>
+
+      <button @click="sendOTP" id="send-btn" :disabled="$store.state.G_num.length !== 10" >
+        Send OTP
+      </button>
+    </div>
+
+    <div id="card-content2" v-if="otpSent">
+    
+<h3>Name:{{ $store.state.G_name }}</h3>
+<h3>email:{{ $store.state.G_email }}</h3>
+<h3>Adress:{{ $store.state.G_email }}</h3>
+<h3>number:{{ $store.state.G_num }}</h3>      
+      <p >Your OTP : {{otp}}</p> 
+      <p >Please enter the OTP</p>    
+       
+      <div class="m4">
+  <div style="display: flex; align-items: center; ">
+    <i class="fas fa-lock" style="color:#FF5722"></i><input type="text" v-model="otp2" placeholder="Enter OTP" id="input-field" maxlength="6"/>
+  </div>
+</div>
+       
+      <button @click="verifyOTP" id="verify-btn"  v-if="!update" >
+        Verify OTP
+      </button>      
+      <button 
+    @click="updated"
+    id="send-btn"
+      v-if="update" 
+    class="m-t-10 waves-effect waves-dark btn  btn-rounded" 
+    data-abc="true" 
+    style="background-color: #66cc33; color: white; border: none;">
+    <i class="fas fa-up-arrow"></i>
+    update
+</button>
+    </div>       
+  </div>
+  
+<div class="padding" v-if="$store.state.isauth" id="card2">
+    <div class="col-md-8">
+        <!-- Column -->
+        <div >
+         <img class="card-img-top" src="https://i.imgur.com/K7A78We.jpg" alt="Card image cap">
+            <div class="card-body little-profile text-center">
+                <div class="pro-img">
+            <img :src="$store.state.G_img" alt="User Image"id="card2-img"/>
+               </div>
+               
+               
+               <div id="ph1" >
+<h3 class="heading-spacing"><i class="fas fa-id-badge icon-spacing" style="color: #66cc33;"></i> {{ $store.state.G_id }}</h3>
+<h3 class="heading-spacing"><i class="fas fa-calendar icon-spacing" style="color: #66cc33;"></i> {{data.fields.GDate }}</h3>
+<h3 class="heading-spacing"><i class="fas fa-user icon-spacing" style="color: #66cc33;"></i> {{ $store.state.G_name }}</h3>
+<h3 class="heading-spacing"><i class="fas fa-envelope icon-spacing" style="color: #66cc33;"></i> {{ $store.state.G_email }}</h3>
+<h3 class="heading-spacing"><i class="fas fa-map-marker-alt icon-spacing" style="color: #66cc33;"></i> {{ data.fields.Gadress }}</h3>
+<h3 class="heading-spacing"><i class="fas fa-phone icon-spacing" style="color: #66cc33;"></i> {{ data.fields.Gnumber }}</h3>
+
+             </div>
+             
+             <button
+    @click="editF"
+    v-if="!update" 
+    class="m-t-10 waves-effect waves-dark btn  btn-rounded" 
+    data-abc="true" 
+    style="background-color: #66cc33; color: white; border: none;">
+    <i class="fas fa-edit"></i>
+    Edit
+</button>
+
+      
+            </div>
+        </div>
+    </div>
+</div>
+</script>
+
+<script>
+const Profilec = {
+  template: '#profilet',
+  data() {
+    return {
+      otp: '',
+      otp2: '',
+      otpSent: false,
+      data:[],
+      edit:'',
+      update:false,
+      
+    };
+  },
+  mounted() {
+  const url = this.$store.state.url + "Consumer";
+  const config = {
+    headers: {
+      Authorization: `Bearer ${this.$store.state.token}`,
+    },
+  };
+  const log = this.$store.state.islog;
+
+  // Check if the user is logged in
+  if (log) {
+    const check = this.$store.state.G_email;
+
+    // Fetch user data
+    axios.get(url, config)
+      .then(response => {
+        const records = response.data.records;
+
+        if (records && Array.isArray(records)) {
+          // Find the matching record by email
+          const match = records.find(record => record.fields.Gemail === check);
+
+          // Check if the email matches
+          if (match) {
+              this.data=match;
+            this.$store.state.isauth=true;
+            this.edit=match.id;
+                                  
+                              
+            alert("Success login");
+          } else {
+            alert("No matching email found");
+          }
+        } else {
+          alert("No records found");
+        }
+      })
+      .catch(error => {
+        console.error("Error fetching user data:", error);
+        alert("Error occurred while fetching data");
+      });
+      
+      
+  }
+},
+
+
+  methods: {
+      updated() {
+  const url = this.$store.state.url + "Consumer/";
+  const config = {
+    headers: {
+      Authorization: `Bearer ${this.$store.state.token}`,
+    },
+  };
+  const data1 = {
+    records: [
+      {
+        id: this.edit,
+        fields: {
+          Gid: this.$store.state.G_id,
+          Gname: this.$store.state.G_name,
+          Gemail: this.$store.state.G_email,
+          Gimg: this.$store.state.G_img,
+          Gnumber: this.$store.state.G_num,
+          Gadress: this.$store.state.Gadress,
+        },
+      },
+    ],
+  };
+if (this.otpSent) {
+  axios.put(url, data1, config)
+    .then(response => {
+        alert("updated");
+      this.$store.state.isauth = true;
+      
+      
+    })
+    
+    .catch((error) => {
+      console.error('Error updating:', error);
+      // You might want to display an error message to the user
+    });
+    this.$router.push("/");
+      this.$store.state.Gnum =data.fields.Gnumber;
+      this.$store.state.Gadress=data.fields.Gadress;
+}else {
+        alert("Invalid OTP");
+        this.resetLogin();
+      }
+
+},
+
+
+    editF() {
+  this.update=true;
+  this.$store.state.isauth=false;
+  
+},
+    sendOTP() {
+      if (this.$store.state.G_num.length === 10 && /^\d+$/.test(this.$store.state.G_num)) {
+        this.otp = Math.floor(100000 + Math.random() * 900000).toString(); // Simulate OTP
+        this.otpSent = true;
+        // Simulate OTP sent (No need to show OTP)
+      } else {
+        alert("Please enter a valid 10-digit mobile number.");
+      }
+    },
+    verifyOTP() {
+        const url = this.$store.state.url + "Consumer";
+const config = {
+  headers: {
+    Authorization: `Bearer ${this.$store.state.token}`,
+    'Content-Type': 'application/json', // Corrected
+  },
+};
+
+  const data2 = {
+            records: [
+              {
+                fields: {
+                  Gid: this.$store.state.G_id,
+                  Gname: this.$store.state.G_name,
+                  Gemail: this.$store.state.G_email,
+                  Gimg: this.$store.state.G_img,
+                  Gnumber: this.$store.state.G_num,
+                  Gadress: this.$store.state.Gadress,
+                  
+                 
+                },
+              },
+            ],
+          };
+
+      if (this.otpSent && this.otp2 === this.otp) {
+        //alert("Thank");
+        axios.post(url, data2, config)
+  .then(response => {
+    this.$store.state.isauth=true;
+    this.$store.state.Gdate=new Date().toISOString();
+    this.$router.push("/profile");
+    
+  })
+  .catch(error => {
+    console.error("Error:", error.response.data); // Log error details to see what's wrong
+    alert("There was an issue processing your request. Please check the data.");
+  });
+
+   
+  
+        
+      } else {
+        alert("Invalid OTP");
+        this.resetLogin();
+      }
+    },
+    resetLogin() {
+      this.otp2 = '';
+      this.otpSent = false;
+    },
+  },
+};
+</script>
+
+<style>
+  
+</style>
+
+<!-- Login Component Template -->
+<script type="text/x-template" id="logintgoogle">
+  <div id="googlebtn">
+        <div id="g_id_onload"
+         data-client_id="329273265898-s22m326kd3flkr7kbaehskfpudfg7ori.apps.googleusercontent.com"
+         data-callback="onSignIn"
+         data-auto_prompt="false">
+    </div>
+    <div class="g_id_signin" 
+         data-size="large"
+         
+         data-shape="pills">
+    </div>
+  </div>
+</script>
+
+<!-- Logout Component Template -->
+<script type="text/x-template" id="logouttgoogle">
+  <div id="cardbtn2">
+    
+    <button class="btn btn-outline-warning w-100 mb-3" @click="signOut">Sign Out</button>
+  </div>
+</script>
+<script type="text/x-template" id="home">
+<div class="">
+
+    <div class="d-flex dark justify-content-center my-3" @click="getLocation">
+      <i class="fas fa-location-dot fa-2x" style="color:#66cc33; margin-right: 10px;"></i>           
+      <h3 class="m-0">{{truncatedLocation}}</h3>
+      
+    </div>
+    <hr>
+    <search-box placeholder="Search shops..."></search-box>
+    
+    <!-- promotions merchant -->
+  <div id="demo" class="carousel slide" data-bs-ride="carousel" data-bs-interval="2000" >
+
+  <!-- Indicators/dots -->
+ 
+  
+ <div class="carousel-inner"> <div v-for="(ad, index) in adsdata" :key="ad.id" :class="['carousel-item', index === 0 ? 'active' : '']">
+      <img :src="ad.fields.imgurl" :alt="ad.fields.Merchantname" width="1100" height="500">
+      <div class="carousel-caption">
+        <h3>{{ ad.fields.Merchantname }}</h3>
+        <i class="fas fa-2x">
+          <p>{{ ad.fields.Offer }}</p>
+        </i>
+      </div>
+    </div>
+     <!-- Indicators/do -->
+  <button class="carousel-control-prev" type="button" data-bs-target="#demo" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#demo" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+
+  <!-- Martlist -->
+<br>
+    <div class="container" id="homeL">
+      <div class="cards box1" @click="goToFoodRoute">
+        <img src="https://res.cloudinary.com/mandmshop/image/upload/v1726147604/res1.png" alt="Food delivery" class="card-img"/>
+        <div class="card-content">
+          <h2>FOOD</h2>
+          <p>FOOD YOU ❤️, ON TIME</p>
+          <p class="discount">UP TO 60% OFF</p>
+        </div>
+      </div>
+      <div class="cards box2" @click="goToGrocery">
+    <img
+      src="https://res.cloudinary.com/mandmshop/image/upload/v1726044537/logo1.png"
+      alt="Food delivery"
+      class="card-img"
+    />
+    <div class="card-content">
+      <h2>GROCERY</h2>
+      <p>FOOD YOU ❤️, ON TIME</p>
+      <p class="discount">UP TO 60% OFF</p>
+    </div>
+  </div>
+
+  <div class="cards box3" @click="goTomeats()"> 
+
+    <img
+      src="https://res.cloudinary.com/mandmshop/image/upload/v1726146904/14344962-0-image-a-11_1559640070273_prev_ui_kk4fzt.png"
+      alt="Food delivery"
+      class="card-img"
+    />
+    <div class="card-content">
+      <h2>Fresh Meats</h2>
+      <p>FOOD YOU ❤️, ON TIME</p>
+      <p class="discount">UP TO 60% OFF</p>
+    </div>
+  </div>
+
+  <div class="cards box4" @click="goToVegies">
+    <img
+      src="https://res.cloudinary.com/mandmshop/image/upload/v1726134913/R_prev_ui_bectvx.png"
+      alt="Food delivery"
+      class="card-img"
+    />
+    <div class="card-content">
+      <h2>Fresh Vegies</h2>
+      <p>FOOD YOU ❤️, ON TIME</p>
+      <p class="discount">UP TO 60% OFF</p>
+    </div>
+  </div>
+</div>      
+   
+      
+    
+    </div>
+    
+     <div>
+<div class="container2"></div>
+<header class="custom-header">
+        Refer & Earn Rewards
+    </header>    
+         <div id="card" class="car h-100">
+            <img src="https://res.cloudinary.com/mandmshop/image/upload/v1726198610/Refer.png" class="card-img-top" alt="Refer Friends">
+            <div class="card-body">
+                <h5 class="card-title">Refer Friends</h5>
+                <p class="card-text">Earn Cashpoints & reward more gifts by referring friends.</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="custom-footer">
+            Every order earns cashback points & rewards with gift coupons.
+        </footer>
+    </div>
+</div>
+    </div>
+    
+</script>
+<script>
+const Homec = {
+    props: ['shop'],
+    template: '#home',data() {
+    return {
+      address: "",
+      searchQuery:"",
+      adsdata:[],
+      getlocation:"hyderabad",
+    };
+  },
+  computed: {
+        truncatedLocation() {
+          return this.getlocation.length > 30 ? this.getlocation.substring(0, 30) + '...' : this.getlocation;
+        }
+      },
+  mounted() { 
+  
+  if(this.getlocation.length===21){
+      
+      setInterval(this.getLocation, 1000);
+      
+      
+      alert("not fetch your location please allow & open gps");
+      
+      }else{ 
+      this.getLocation();
+      return this.getlocation.length > 30
+        ? this.getlocation.substring(0, 30) + '...' // Truncate and add ellipsis
+        : this.getlocation;
+ };
+  
+  const url = this.$store.state.Adsurl; 
+  const config = { headers: 
+  { Authorization: `Bearer ${this.$store.state.token}`
+   } }; 
+  axios.get(url, config)
+  .then(response => { this.adsdata = response.data.records; })
+  .catch(error => { console.error('Error fetching ads data:', error); }); 
+  const myCarouselElement = document.querySelector('#demo')
+const carousel = new bootstrap.Carousel(myCarouselElement, {
+  interval: 200,
+  touch: false
+});
+   
+  },
+  methods: {
+      getLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(this.showPosition);
+      } else {
+        alert("Geolocation is not supported by this browser.");
+      }
+    },
+    showPosition(position) {
+          this.lat = position.coords.latitude;
+          this.long = position.coords.longitude;
+
+          // Fetch address from Nominatim API
+          const urlG = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${this.lat}&lon=${this.long}`;
+          axios
+            .get(urlG)
+            .then(res => {
+              this.getlocation= res.data.display_name;
+              this.fetching = false;
+            })
+            .catch(error => {
+              this.errorMessage = "Error fetching location data.";
+              this.fetching = false;
+            });
+       
+      
+      
+      
+      
+    },
+    
+      
+    goToFoodRoute() {
+      this.$router.push("/Restaurant");
+      
+    },
+    goToGrocery() {
+      this.$router.push("/grocery");
+      
+    },
+    goToVegies() {
+      this.$router.push("/vegetable");
+      
+    },
+    goTomeats() {
+     this.$router.push("/fresh-meat");
+      //alert("hi");{}
+      
+    },
+        
+    }};
+  const Logincomp = {
+    template: '#logintgoogle',
+    mounted() {
+      // Initialize Google Sign-In button
+      google.accounts.id.initialize({
+        client_id: '329273265898-s22m326kd3flkr7kbaehskfpudfg7ori.apps.googleusercontent.com',
+        callback: onSignIn
+      });
+      google.accounts.id.renderButton(
+        document.querySelector('.g_id_signin'),
+        { theme: "outline", size: "large" },
+        
+        
+      );
+     
+    }
+    
+  };
+
+  const Logoutcomp = {
+    template: '#logouttgoogle',
+    methods: {
+      signOut() {
+        google.accounts.id.disableAutoSelect();
+        this.$store.commit('logout');
+
+        // Reload Google Sign-In button after logout
+        setTimeout(() => {
+          const signInElement = document.getElementById('g_id_onload');
+          if (signInElement) {
+            signInElement.remove();  // Remove old button
+
+            // Recreate button
+            const newSignInElement = document.createElement('div');
+            newSignInElement.id = 'g_id_onload';
+            newSignInElement.setAttribute('data-client_id', '329273265898-s22m326kd3flkr7kbaehskfpudfg7ori.apps.googleusercontent.com');
+            newSignInElement.setAttribute('data-callback', 'onSignIn');
+            newSignInElement.setAttribute('data-auto_prompt', 'false');
+            document.body.appendChild(newSignInElement);
+
+            // Reinitialize Google Sign-In button
+            google.accounts.id.initialize({
+              client_id: '329273265898-s22m326kd3flkr7kbaehskfpudfg7ori.apps.googleusercontent.com',
+              callback: onSignIn
+            });
+            google.accounts.id.renderButton(
+              document.querySelector('.g_id_signin'),
+              { theme: "outline", size: "large" }
+            );
+          }
+        }, 100); // Delay for smooth re-rendering
+      }
+    }
+  };
+
+  // Google Sign-In callback
+  function onSignIn(response) {
+    const profile = jwt_decode(response.credential);
+    const app = document.getElementById("app").__vue__; // Access Vue instance
+    
+
+    // Save Google user data in Vuex store
+    app.$store.commit('saveGoogleUser', {
+      G_id: profile.sub,
+      G_name: profile.name,
+      G_img: profile.picture,
+      G_email: profile.email,
+    });
+    
+    
+  }
+
+  // Helper to decode the ID token (JWT)
+  function jwt_decode(token) {
+    const base64Url = token.split('.')[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+  }
+  </script>
+  <!-- Templates -->
+  <script type="text/x-template" id="shop-card-template">
+    <div class="card mb-3 shadow-sm" id="itemR">
+      <div class="row g-0 h-100">
+        <div class="col-6">
+          <img :src="shop.shopimg" class="card-img-top" :alt="shop.shopname">
+        </div>
+        <div class="col-6">
+          <div class="card-body d-flex flex-column justify-content-between">
+            <h5 class="card-title">{{ shop.shopname }}</h5>
+            <p class="card-text">{{ shop.shopaddress }}</p>
+            <div class="d-flex align-items-center mb-2">
+              <i class="fas fa-star text-success"></i>
+              <i class="fas fa-star text-success"></i>
+              <i class="fas fa-star text-success"></i>
+            </div>
+            <router-link :to="{ name: 'shop-details', params: { shopid: shop.shopid } }" class="btn btn-success btn-md">
+              View Menu
+            </router-link>
+          </div>
+        </div>
+      </div>
+    </div>
+  </script>
+
+  <script type="text/x-template" id="search-box-template">
+        <div class="search-bar my-4 align-items-center  ">
+      <input v-model="$store.state.searchQuery" :placeholder="placeholder" class="form-control me-2" style="max-width: 400px;"  @input="onSearch">
+      <i class="fas fa-search fa-2x" style="color:#66cc33; margin-left: 0px; cursor: pointer;" @click="onSearch"></i>
+      <i class="fas fa-microphone fa-2x" style="color:#66cc33; margin-left: 10px; cursor: pointer;" @click="startRecognition"></i>
+            </div>
+  </script>
+
+  <script type="text/x-template" id="item-card-template">
+    <div class="card mb-3 shadow-sm" id="itemR">
+      <div class="row g-0 h-100">
+        <div class="col-4">
+          <img :src="item.itemimgurl" class="img-fluid h-100" :alt="item.itemname">
+        </div>
+        <div class="col-8">
+          <div class="card-body d-flex flex-column justify-content-between">
+            <div>
+              <h5 class="card-title">{{ item.itemname }}</h5>
+              <p class="card-text">{{ item.itemdes }}</p>
+              <p class="card-text text-muted">₹{{ item.itemprice }}</p>
+              <p class="card-text"><strong>Unit:</strong> {{ item.itemunitofmeasure }}</p>
+            </div>
+            <div class="d-flex align-items-center mb-2">
+              <i class="fas fa-star text-success"></i>
+              <i class="fas fa-star text-success"></i>
+              <i class="fas fa-star text-success"></i>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div class="d-flex align-items-center">
+                <button class="btn btn-outline-success btn-md" @click="decreaseQty">-</button>
+                <span class="mx-3">{{ quantity }}</span>
+                <button class="btn btn-outline-success btn-md" @click="increaseQty">+</button>
+              </div>
+              <button class="btn btn-success btn-md" @click="addToCart">
+                <i class="fas fa-cart-plus"></i> Add to Cart
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </script>
+
+  <script type="text/x-template" id="cart-template">
+    <div class="container2">
+      <h2>Your Cart</h2>
+      <div v-if="cartItems.length === 0" class="alert alert-info">
+        Your cart is empty!
+      </div>
+      <div v-else>
+        <div v-for="cartItem in cartItems" :key="cartItem.item.itemid" class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">{{ cartItem.item.itemname }}</h5>
+            <p class="card-text"><strong>Price:</strong> ₹{{ cartItem.item.itemprice }} per {{ cartItem.item.itemunitofmeasure }}</p>
+            <p class="card-text"><strong>Quantity:</strong> {{ cartItem.quantity }}</p>
+            <div class="mb-3">
+              <button class="btn btn-outline-success" @click="decreaseItemQty(cartItem)">-</button>
+              <span class="mx-2">{{ cartItem.quantity }}</span>
+              <button class="btn btn-outline-success" @click="increaseItemQty(cartItem)">+</button>
+            </div>
+            <button class="btn btn-danger" @click="removeItem(cartItem)">
+              <i class="fas fa-trash-alt"></i> Remove
+            </button>
+          </div>
+        </div>
+        <div class="text-right">
+          <h4>Total Price: ₹{{ totalPrice }}</h4>
+        </div>
+      </div>
+      <div class="">
+      <button class="btn btn-success" @click="place()">
+              <i class="fas fa-dollar"></i> place order
+            </button>
+      
+      </div>
+    </div>
+  </script>
+  <style>
+  .n{
+      margin-bottom:0;
+  }
+  </style>
+<script>
+ Vue.component('shop-card', {
+      props: ['shop'],
+      template: '#shop-card-template',
+      mounted(){
+          this.$store.state.searchQuery='';
+      },
+      methods:{}
+    });
+
+ Vue.component('search-box', {
+      props: ['placeholder'],
+      
+       template: '#search-box-template',
+      computed: {
+    searchQuery: {
+      get() {
+        return this.$store.state.searchQuery;
+      },
+      set(value) {
+        this.$store.commit('SET_SEARCH_QUERY', value);
+      }
+    }
+  },
+      methods: {
+        onSearch() {
+           
+          this.$store.commit('SET_SEARCH_QUERY', this.$store.state.searchQuery);
+          
+        },
+        startRecognition() {
+          if ('webkitSpeechRecognition' in window) {
+            const recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = (event) => {
+              this.searchQuery = event.results[0][0].transcript;
+              this.onSearch();
+            };
+
+            recognition.onerror = (event) => {
+              console.error("Speech recognition error detected: " + event.error);
+              alert("Error occurred in recognition: " + event.error);
+            };
+
+            recognition.start();
+          } else {
+            alert("Your browser does not support speech recognition.");
+          }
+        },
+      }
+    });
+
+    Vue.component('item-card', {
+      props: ['item'],
+      data() {
+        return {
+          quantity: 1
+        };
+      },
+      template: '#item-card-template',
+      mounted(){
+          this.$store.state.searchQuery='';
+      },
+      methods: {
+        increaseQty() {
+            this.$store.state.searchQuery='';
+          this.quantity++;
+        },
+        decreaseQty() {
+            this.$store.state.searchQuery='';
+          if (this.quantity > 1) {
+            this.quantity--;
+          }
+        },
+        addToCart() {
+            this.$store.state.searchQuery='';
+          this.$store.commit('ADD_TO_CART', { item: this.item, quantity: this.quantity });
+          alert(`${this.item.itemname} added to cart!`);
+        }
+      }
+    });
+
+    const Cart = {
+      computed: {
+        cartItems() {
+          return this.$store.state.cart;
+        },
+        totalPrice() {
+          return this.cartItems.reduce((total, cartItem) => {
+            return total + (cartItem.item.itemprice * cartItem.quantity);
+          }, 0);
+        }
+      },
+      methods: {
+        increaseItemQty(cartItem) {
+          this.$store.commit('INCREASE_CART_ITEM_QTY', cartItem.item.itemid);
+        },
+        decreaseItemQty(cartItem) {
+          this.$store.commit('DECREASE_CART_ITEM_QTY', cartItem.item.itemid);
+        },
+        removeItem(cartItem) {
+          this.$store.commit('REMOVE_FROM_CART', cartItem.item.itemid);
+        }
+      },
+      template: '#cart-template'
+    };
+
+
+  const store = new Vuex.Store({
+    state: {
+        searchQuery: '',
+        shops: [
+          { shopid: "1", shopname: "The Spice House", shopimg: "https://example.com/shop1.jpg", shopaddress: "123 Flavor St, City" },
+          { shopid: "2", shopname: "Biryani King", shopimg: "https://example.com/shop2.jpg", shopaddress: "456 Aroma Ave, City" },
+          { shopid: "3", shopname: "Veg Delight", shopimg: "https://example.com/shop3.jpg", shopaddress: "789 Herb Blvd, City" }
+        ],
+        menuItems: [
+          { itemid: "1", shopid: "1", itemname: "Chicken Biryani", itemdes: "Aromatic basmati rice cooked with flavorful chicken and spices.", itemimgurl: "https://example.com/item1.jpg", itemprice: 250, itemunitofmeasure: "full" },
+          { itemid: "2", shopid: "2", itemname: "Paneer Butter Masala", itemdes: "Cottage cheese cubes in a creamy tomato sauce.", itemimgurl:          "https://example.com/item2.jpg", itemprice: 180, itemunitofmeasure: "half" },
+          { itemid: "3", shopid: "2", itemname: "Paneer Tikka Masala", itemdes: "Cottage cheese cubes marinated in spices and grilled.", itemimgurl: "https://example.com/item3.jpg", itemprice: 380, itemunitofmeasure: "full" }
+        ],
+        cart: [],                     
+       isauth:false,
+      islog: false,
+      G_id: '',
+      G_name: '',
+      G_img: '',
+      G_email: '',
+      Gadress:'',
+      G_num:'',
+      Gdate:'',
+      loading: false,
+        Adsurl: 'https://api.airtable.com/v0/appUycLZwpqXOVZsQ/Ads',
+        url: 'https://api.airtable.com/v0/appUycLZwpqXOVZsQ/',
+        
+        token: 'patX200VGkvIdjhvl.85e8e525a33b49ef814bfbfc0c0af14631faf88b39fd566a99a5c3de203a181a'
+    },
+    getters: {
+        filteredShops(state) {
+          return state.shops.filter(shop =>
+            shop.shopname.toLowerCase().includes(state.searchQuery.toLowerCase())
+          );
+        },
+        filteredItems(state) {
+          let items = state.menuItems;
+          if (state.searchQuery) {
+            items = items.filter(item =>
+              item.itemname.toLowerCase().includes(state.searchQuery.toLowerCase())
+            );
+          }
+          return items;
+        }
+      },
+    mutations: {
+  // Mutation to save Google user data after login
+  saveGoogleUser(state, payload) {
+    state.islog = true;  // Set user as logged in
+    state.G_id = payload.G_id;  // Google user ID
+    state.G_name = payload.G_name;  // Google user name
+    state.G_img = payload.G_img;  // Google user profile image
+    state.G_email = payload.G_email;  // Google user email
+    
+  },
+  
+  
+  logout(state) {
+        state.islog = false;
+        state.G_id = '';
+        state.G_name = '';
+        state.G_img = '';
+        state.G_email = '';
+      },
+   
+        SET_SEARCH_QUERY(state, query) {
+          state.searchQuery = query;
+        },
+        ADD_TO_CART(state, { item, quantity }) {
+          const cartItem = state.cart.find(cartItem => cartItem.item.itemid === item.itemid);
+          if (cartItem) {
+            cartItem.quantity += quantity;
+          } else {
+            state.cart.push({ item, quantity });
+          }
+        },
+        INCREASE_CART_ITEM_QTY(state, itemid) {
+          const cartItem = state.cart.find(cartItem => cartItem.item.itemid === itemid);
+          if (cartItem) {
+            cartItem.quantity++;
+          }
+        },
+        DECREASE_CART_ITEM_QTY(state, itemid) {
+          const cartItem = state.cart.find(cartItem => cartItem.item.itemid === itemid);
+          if (cartItem && cartItem.quantity > 1) {
+            cartItem.quantity--;
+          }
+        },
+        REMOVE_FROM_CART(state, itemid) {
+          state.cart = state.cart.filter(cartItem => cartItem.item.itemid !== itemid);
+        }
+      },
+    actions: {
+  saveGoogleUserAndRedirect({ commit, state }, payload) {
+    commit('saveGoogleUser', payload);
+    
+ 
+  }
+}
+
+  });
+
+  // Define your routes
+  const routes = [
+    { path: '/', component:Homec, },
+    { path: '/about', component: { template: '<div>About Page</div>' }},
+    { path: '/contact', component: { template: '<div>Contact Page</div>' }},
+    {path :'/profile', component: Profilec},
+     { path: '/restaurant', component: { template: '<div><search-box placeholder="Search shops..."></search-box><div class="row"><shop-card v-for="shop in $store.getters.filteredShops" :key="shop.shopid" :shop="shop" class="col-md-4"></shop-card></div></div>' } },
+        { path: '/shop/:shopid', name: 'shop-details', component: { template: '<div><search-box placeholder="Search menu items..."></search-box><div class="row"><item-card v-for="item in $store.getters.filteredItems" :key="item.itemid" :item="item" class="col-md-4"></item-card></div></div>' } },
+        { path: '/cart', component: Cart }
+  ];
+
+  const router = new VueRouter({
+      mode: 'history',
+    routes
+  });
+
+  const app = new Vue({
+    el: '#app',
+    store,
+    router,
+    components: {
+      'login-component': Logincomp,
+      'logout-component': Logoutcomp,
+      
+    
+    },
+    data() {
+      return {
+        isNavbarVisible: false,
+        showSplash: true,
+      };
+    },
+    mounted () {
+        
+        setTimeout(() => {
+        this.showSplash = false;
+        this.route.push("/");
+      }, 2000);
+    },
+    methods: {
+        
+      toggleNavbar() {
+        this.isNavbarVisible = !this.isNavbarVisible;
+      },
+      gotoProfile(){
+          this.$store.route.push("/profile");
+      }
+    }
+  });
+</script>
+
+</body>
+</html>
