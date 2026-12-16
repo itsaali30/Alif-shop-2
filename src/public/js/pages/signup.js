@@ -10,20 +10,44 @@ window.AlifPages.Signup = {
       email: '',
       phone: '',
       password: '',
-      addressLine1: 'Chanchalguda, Hyderabad',
-      lat: 17.3890,
-      lng: 78.4620
+      addressLine1: store.state.location.source === 'gps' ? store.state.location.addressLine1 : '',
+      lat: store.state.location.lat || 17.3890,
+      lng: store.state.location.lng || 78.4620
     });
     const loading = Vue.ref(false);
+    const gpsLoading = Vue.ref(false);
     const error = Vue.ref('');
 
-    function captureGps() {
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition((pos) => {
-        form.lat = Number(pos.coords.latitude.toFixed(6));
-        form.lng = Number(pos.coords.longitude.toFixed(6));
-      });
+    async function captureGps() {
+      gpsLoading.value = true;
+      error.value = '';
+      try {
+        const coords = await window.AlifGeo.captureCoords();
+        form.lat = coords.lat;
+        form.lng = coords.lng;
+        if (!form.addressLine1 || form.addressLine1 === 'Chanchalguda, Hyderabad') {
+          form.addressLine1 = coords.addressLine1;
+        }
+        await store.dispatch('resolveWarehouseByCoords', {
+          lat: coords.lat,
+          lng: coords.lng,
+          label: coords.label,
+          addressLine1: coords.addressLine1,
+          accuracy: coords.accuracy,
+          source: 'gps'
+        });
+      } catch (err) {
+        error.value = err.message;
+      } finally {
+        gpsLoading.value = false;
+      }
     }
+
+    Vue.onMounted(() => {
+      if (store.state.location.source !== 'gps') {
+        captureGps().catch(() => {});
+      }
+    });
 
     async function submitSignup() {
       loading.value = true;
@@ -43,7 +67,8 @@ window.AlifPages.Signup = {
           lat: form.lat,
           lng: form.lng,
           label: 'Home',
-          addressLine1: form.addressLine1
+          addressLine1: form.addressLine1,
+          source: store.state.location.source === 'gps' ? 'gps' : 'manual'
         });
         router.push('/home');
       } catch (err) {
@@ -53,6 +78,6 @@ window.AlifPages.Signup = {
       }
     }
 
-    return { form, loading, error, captureGps, submitSignup };
+    return { form, loading, gpsLoading, error, captureGps, submitSignup };
   }
 };

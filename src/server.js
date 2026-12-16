@@ -406,6 +406,9 @@ async function bootstrap() {
   });
 
   // Initialize background connections
+  await prisma.$executeRawUnsafe(
+    'ALTER TABLE "Warehouses" ADD COLUMN IF NOT EXISTS "RadiusKm" DOUBLE PRECISION DEFAULT 3.1'
+  ).catch(() => {});
   await minioClient.initMinioBuckets().catch((err) => console.warn('⚠️ MinIO init warning:', err.message));
   await redisService.syncWarehousesGeo(prisma).catch((err) => console.warn('⚠️ Redis geo sync warning:', err.message));
   kafkaTracker.initKafkaTracker().catch((err) => console.warn('⚠️ Kafka tracker init warning:', err.message));

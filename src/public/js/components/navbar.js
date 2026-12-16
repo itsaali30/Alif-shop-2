@@ -14,6 +14,11 @@ window.AlifComponents.Navbar = {
     const unreadCount = Vue.computed(() => store.state.notificationsUnread);
     const customer = Vue.computed(() => store.state.auth.customer);
     const modalOpen = Vue.computed(() => store.state.locationModalOpen);
+    const gpsDetecting = Vue.computed(() => store.state.location.gpsStatus === 'detecting');
+    const gpsError = Vue.computed(() => store.state.location.gpsError);
+    const areaQuery = Vue.ref('');
+    const areaResults = Vue.ref([]);
+    const searchingArea = Vue.ref(false);
 
     function submitSearch() {
       const q = searchText.value.trim();
@@ -29,29 +34,48 @@ window.AlifComponents.Navbar = {
     }
 
     async function selectPresetLocation(preset) {
-      await store.dispatch('resolveWarehouseByCoords', preset);
+      await store.dispatch('resolveWarehouseByCoords', { ...preset, source: 'manual' });
       store.commit('SET_LOCATION_MODAL', false);
     }
 
-    function useBrowserGps() {
-      if (!navigator.geolocation) {
-        alert('Geolocation is not supported by your browser.');
+    async function useBrowserGps() {
+      await store.dispatch('detectCustomerLocation', { closeModal: true });
+    }
+
+    async function searchArea() {
+      const q = areaQuery.value.trim();
+      if (!q) {
+        areaResults.value = [];
         return;
       }
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          await store.dispatch('resolveWarehouseByCoords', {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            label: 'Current GPS Location',
-            addressLine1: `GPS (${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)})`
-          });
-          store.commit('SET_LOCATION_MODAL', false);
-        },
-        () => {
-          alert('Unable to read GPS location; using saved Chanchalguda coordinates.');
-        }
-      );
+      searchingArea.value = true;
+      try {
+        const res = await fetch(`/api/nominatim/search?q=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        areaResults.value = Array.isArray(data) ? data : [];
+      } catch (_) {
+        areaResults.value = [];
+      } finally {
+        searchingArea.value = false;
+      }
+    }
+
+    async function pickSearchResult(item) {
+      const lat = Number(parseFloat(item.lat).toFixed(6));
+      const lng = Number(parseFloat(item.lon).toFixed(6));
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+      const shortLabel = (item.display_name || '').split(',')[0] || 'Selected Area';
+      await store.dispatch('resolveWarehouseByCoords', {
+        lat,
+        lng,
+        label: shortLabel,
+        addressLine1: item.display_name || shortLabel,
+        source: 'manual',
+        accuracy: null
+      });
+      areaResults.value = [];
+      areaQuery.value = '';
+      store.commit('SET_LOCATION_MODAL', false);
     }
 
     return {
@@ -63,11 +87,18 @@ window.AlifComponents.Navbar = {
       unreadCount,
       customer,
       modalOpen,
+      gpsDetecting,
+      gpsError,
+      areaQuery,
+      areaResults,
+      searchingArea,
       submitSearch,
       openLocationModal,
       closeLocationModal,
       selectPresetLocation,
-      useBrowserGps
+      useBrowserGps,
+      searchArea,
+      pickSearchResult
     };
   }
 };

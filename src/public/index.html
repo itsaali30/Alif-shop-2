@@ -61,7 +61,7 @@
               <i class="fas fa-warehouse me-1"></i>WH #{{ activeWarehouse.warehouseID }} &bull; {{ location.distanceKm }} km
             </span>
             <span v-else class="am-wh-badge unserviceable">
-              <i class="fas fa-exclamation-triangle me-1"></i>Outside 3.1 km
+              <i class="fas fa-exclamation-triangle me-1"></i>Outside {{ location.radiusKm || 3.1 }} km
             </span>
           </div>
 
@@ -102,26 +102,58 @@
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content border-0 shadow-lg rounded-4">
             <div class="modal-header border-0 pb-0">
-              <h5 class="modal-title fw-bold"><i class="fas fa-map-marker-alt text-success me-2"></i>Select Delivery Location (3.1 km Radius)</h5>
+              <h5 class="modal-title fw-bold"><i class="fas fa-map-marker-alt text-success me-2"></i>Select Delivery Location ({{ location.radiusKm || 3.1 }} km Radius)</h5>
               <button type="button" class="btn-close" @click="closeLocationModal"></button>
             </div>
             <div class="modal-body">
-              <p class="small text-muted mb-3">AlifMart locks onto the nearest dark store within <strong>3.1 km</strong> via Redis GEO.</p>
+              <p class="small text-muted mb-2">AlifMart locks onto the nearest dark store within <strong>{{ location.radiusKm || 3.1 }} km</strong> via Redis GEO.</p>
+              <div class="bg-light border rounded-3 p-2 mb-3 small">
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fw-semibold text-dark">
+                    <i class="fas fa-location-dot text-success me-1"></i>
+                    {{ location.source === 'gps' ? 'Mobile GPS' : (location.source === 'address' ? 'Saved Address' : (location.source === 'manual' ? 'Selected Pin' : 'Default Pin')) }}
+                  </span>
+                  <span class="text-muted font-monospace">{{ Number(location.lat).toFixed(5) }}, {{ Number(location.lng).toFixed(5) }}</span>
+                </div>
+                <div v-if="location.accuracy" class="text-muted mt-1">Accuracy: ~{{ location.accuracy }} m</div>
+              </div>
+              <div v-if="gpsError" class="alert alert-warning small py-2 mb-3">
+                <i class="fas fa-exclamation-circle me-1"></i>{{ gpsError }}
+              </div>
               <div class="d-grid gap-2">
-                <button @click="useBrowserGps" class="btn btn-outline-success text-start">
-                  <i class="fas fa-crosshairs me-2"></i>Use Current Browser GPS Location
+                <button @click="useBrowserGps" :disabled="gpsDetecting" class="btn btn-outline-success text-start fw-semibold">
+                  <span v-if="gpsDetecting" class="spinner-border spinner-border-sm me-2"></span>
+                  <i v-else class="fas fa-crosshairs me-2"></i>
+                  {{ gpsDetecting ? 'Detecting Mobile GPS Location...' : 'Use Current Mobile / Browser GPS Location' }}
                 </button>
+                <form @submit.prevent="searchArea" class="input-group input-group-sm my-1">
+                  <input v-model="areaQuery" class="form-control" placeholder="Search area, street, or city...">
+                  <button class="btn btn-outline-secondary" type="submit" :disabled="searchingArea">
+                    <span v-if="searchingArea" class="spinner-border spinner-border-sm"></span>
+                    <i v-else class="fas fa-search"></i>
+                  </button>
+                </form>
+                <div v-if="areaResults.length > 0" class="list-group list-group-flush border rounded-3 mb-1" style="max-height: 150px; overflow-y: auto;">
+                  <button
+                    v-for="(item, idx) in areaResults"
+                    :key="idx"
+                    type="button"
+                    @click="pickSearchResult(item)"
+                    class="list-group-item list-group-item-action small text-start py-2">
+                    <i class="fas fa-map-pin text-success me-2"></i>{{ item.display_name }}
+                  </button>
+                </div>
                 <button @click="selectPresetLocation({ lat: 17.3890, lng: 78.4620, label: 'Home (Chanchalguda)', addressLine1: '14-8-102 Chavni Main Rd, Chanchalguda' })" class="btn btn-light border text-start">
                   <div class="fw-bold text-success"><i class="fas fa-home me-2"></i>Chanchalguda (0.8 km from WH #1)</div>
-                  <div class="small text-muted">Inside 3.1 km serviceable dark-store radius</div>
+                  <div class="small text-muted">Inside {{ location.radiusKm || 3.1 }} km serviceable dark-store radius</div>
                 </button>
                 <button @click="selectPresetLocation({ lat: 17.3755, lng: 78.4690, label: 'Dabeerpura Flyover', addressLine1: 'Dabeerpura Station Rd, Hyderabad' })" class="btn btn-light border text-start">
                   <div class="fw-bold text-success"><i class="fas fa-store me-2"></i>Dabeerpura (1.6 km from WH #1)</div>
-                  <div class="small text-muted">Inside 3.1 km serviceable dark-store radius</div>
+                  <div class="small text-muted">Inside {{ location.radiusKm || 3.1 }} km serviceable dark-store radius</div>
                 </button>
                 <button @click="selectPresetLocation({ lat: 17.4486, lng: 78.3908, label: 'Hitech City (Out of Zone)', addressLine1: 'Cyber Towers, Hitech City' })" class="btn btn-outline-danger text-start">
                   <div class="fw-bold"><i class="fas fa-ban me-2"></i>Hitech City (~10 km away — Test Unserviceable)</div>
-                  <div class="small">Triggers full-screen 3.1 km geofence block</div>
+                  <div class="small">Check {{ location.radiusKm || 3.1 }} km geofence coverage</div>
                 </button>
               </div>
             </div>
@@ -201,17 +233,24 @@
         <div class="alert alert-danger fw-bold mb-3">
           Sorry, AlifMart is not serviceable at this location yet
         </div>
-        <p class="text-muted mb-4">
-          Your selected pin (<strong>{{ location.label }}</strong>) is
+        <p class="text-muted mb-3">
+          Your location (<strong>{{ location.label }}</strong> &bull;
+          <span class="font-monospace small">{{ Number(location.lat).toFixed(5) }}, {{ Number(location.lng).toFixed(5) }}</span>) is
           <span v-if="location.distanceKm">{{ location.distanceKm }} km</span> away from the nearest dark store.
-          AlifMart delivers strictly within a <strong>3.1 km</strong> radius to guarantee 10-minute delivery.
+          Delivery is available within a <strong>{{ location.radiusKm || 3.1 }} km</strong> radius.
         </p>
+        <div v-if="gpsError" class="alert alert-warning small py-2 mb-3">{{ gpsError }}</div>
         <div class="d-grid gap-2">
+          <button @click="useMobileGps" :disabled="gpsDetecting" class="btn btn-outline-success fw-bold">
+            <span v-if="gpsDetecting" class="spinner-border spinner-border-sm me-2"></span>
+            <i v-else class="fas fa-crosshairs me-2"></i>
+            {{ gpsDetecting ? 'Detecting Mobile GPS...' : 'Retry Mobile GPS Location' }}
+          </button>
           <button @click="switchToDefaultWarehouse" class="btn btn-success btn-lg fw-bold">
             <i class="fas fa-bolt me-2"></i>Switch to Chanchalguda (WH #1 &bull; 0.8 km)
           </button>
           <button @click="openPicker" class="btn btn-outline-secondary">
-            <i class="fas fa-location-arrow me-2"></i>Choose Another Address / GPS
+            <i class="fas fa-location-arrow me-2"></i>Choose Another Address / Search Area
           </button>
         </div>
       </div>
@@ -514,7 +553,7 @@
     <div class="container py-5" style="max-width: 520px;">
       <div class="am-card p-4">
         <h3 class="fw-bold mb-1"><i class="fas fa-user-plus text-success me-2"></i>Create AlifMart Account</h3>
-        <p class="small text-muted mb-3">Includes automatic 3.1 km dark-store GPS locking.</p>
+        <p class="small text-muted mb-3">Includes automatic {{ $store.state.location.radiusKm || 3.1 }} km dark-store GPS locking.</p>
         <div v-if="error" class="alert alert-danger small">{{ error }}</div>
         <form @submit.prevent="submitSignup" class="d-grid gap-3">
           <input v-model="form.name" required class="form-control" placeholder="Full Name">
@@ -523,10 +562,13 @@
           <input v-model="form.password" required type="password" class="form-control" placeholder="Password">
           <input v-model="form.addressLine1" class="form-control" placeholder="Delivery Address">
           <div class="row g-2 align-items-center">
-            <div class="col-4"><input v-model.number="form.lat" type="number" step="0.0001" class="form-control form-control-sm" placeholder="Lat"></div>
-            <div class="col-4"><input v-model.number="form.lng" type="number" step="0.0001" class="form-control form-control-sm" placeholder="Lng"></div>
+            <div class="col-4"><input v-model.number="form.lat" type="number" step="0.000001" class="form-control form-control-sm" placeholder="Lat"></div>
+            <div class="col-4"><input v-model.number="form.lng" type="number" step="0.000001" class="form-control form-control-sm" placeholder="Lng"></div>
             <div class="col-4 d-grid">
-              <button type="button" @click="captureGps" class="btn btn-outline-success btn-sm"><i class="fas fa-crosshairs me-1"></i>GPS</button>
+              <button type="button" @click="captureGps" :disabled="gpsLoading" class="btn btn-outline-success btn-sm">
+                <span v-if="gpsLoading" class="spinner-border spinner-border-sm me-1"></span>
+                <i v-else class="fas fa-crosshairs me-1"></i>{{ gpsLoading ? 'Wait' : 'GPS' }}
+              </button>
             </div>
           </div>
           <button :disabled="loading" class="btn btn-success btn-lg fw-bold">
@@ -613,7 +655,7 @@
               <div class="am-card p-4 h-100 text-dark">
                 <div class="fs-3 text-success mb-2"><i class="fas fa-map-marked-alt"></i></div>
                 <h5 class="fw-bold">Saved Addresses</h5>
-                <p class="small text-muted mb-0">{{ profile.addresses.length }} saved addresses with 3.1 km dark-store badges</p>
+                <p class="small text-muted mb-0">{{ profile.addresses.length }} saved addresses with {{ $store.state.location.radiusKm || 3.1 }} km dark-store badges</p>
               </div>
             </router-link>
           </div>
@@ -643,7 +685,7 @@
   <script type="text/x-template" id="tpl-profile-address">
     <div class="container py-4" style="max-width: 860px;">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="fw-bold mb-0"><i class="fas fa-map-marker-alt text-success me-2"></i>Saved Addresses (3.1 km Check)</h3>
+        <h3 class="fw-bold mb-0"><i class="fas fa-map-marker-alt text-success me-2"></i>Saved Addresses ({{ activeRadiusKm }} km Check)</h3>
         <router-link :to="`/profile/${customerId}/`" class="btn btn-sm btn-outline-secondary">Back to Profile</router-link>
       </div>
 
@@ -654,7 +696,7 @@
               <div class="d-flex justify-content-between align-items-center mb-2">
                 <span class="fw-bold">{{ a.label }}</span>
                 <span class="badge" :class="a.isServiceable ? 'bg-success' : 'bg-danger'">
-                  {{ a.isServiceable ? `WH #${a.nearestWarehouseID} • ${a.distanceKm} km` : `Outside 3.1 km (${a.distanceKm || '?'} km)` }}
+                  {{ a.isServiceable ? `WH #${a.nearestWarehouseID} • ${a.distanceKm} km` : `Outside ${a.radiusKm || activeRadiusKm} km (${a.distanceKm || '?'} km)` }}
                 </span>
               </div>
               <p class="small text-muted mb-2">{{ a.addressLine1 }}<span v-if="a.area">, {{ a.area }}</span></p>
@@ -670,15 +712,22 @@
       </div>
 
       <div class="am-card p-4">
-        <h5 class="fw-bold mb-3">Add New Address</h5>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Add New Address</h5>
+          <button type="button" @click="captureGps" :disabled="gpsLoading" class="btn btn-outline-success btn-sm fw-semibold">
+            <span v-if="gpsLoading" class="spinner-border spinner-border-sm me-1"></span>
+            <i v-else class="fas fa-crosshairs me-1"></i>{{ gpsLoading ? 'Detecting GPS...' : 'Use Mobile GPS' }}
+          </button>
+        </div>
+        <div v-if="gpsError" class="alert alert-warning small py-2">{{ gpsError }}</div>
         <form @submit.prevent="saveNewAddress" class="row g-2">
           <div class="col-md-4"><input v-model="form.label" class="form-control" placeholder="Label (Home, Work)" required></div>
           <div class="col-md-8"><input v-model="form.addressLine1" class="form-control" placeholder="Street & House No." required></div>
           <div class="col-md-4"><input v-model="form.area" class="form-control" placeholder="Area"></div>
-          <div class="col-md-4"><input v-model.number="form.lat" type="number" step="0.0001" class="form-control" placeholder="Lat" required></div>
-          <div class="col-md-4"><input v-model.number="form.lng" type="number" step="0.0001" class="form-control" placeholder="Lng" required></div>
+          <div class="col-md-4"><input v-model.number="form.lat" type="number" step="0.000001" class="form-control" placeholder="Lat" required></div>
+          <div class="col-md-4"><input v-model.number="form.lng" type="number" step="0.000001" class="form-control" placeholder="Lng" required></div>
           <div class="col-12 mt-2">
-            <button class="btn btn-success fw-bold"><i class="fas fa-plus me-1"></i>Save &amp; Check 3.1 km Warehouse</button>
+            <button class="btn btn-success fw-bold"><i class="fas fa-plus me-1"></i>Save &amp; Check {{ activeRadiusKm }} km Warehouse</button>
           </div>
         </form>
       </div>

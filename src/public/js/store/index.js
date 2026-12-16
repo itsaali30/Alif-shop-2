@@ -1,7 +1,98 @@
+window.AlifGeo = (function () {
+  function getPositionWithOptions(options) {
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, options);
+    });
+  }
+
+  async function reverseGeocode(lat, lng) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4500);
+      const res = await fetch(`/api/nominatim/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`, {
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function captureCoords() {
+    const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+    if (!window.isSecureContext && !isLocal) {
+      throw new Error('Mobile GPS requires HTTPS. Please open the https:// ngrok link instead of http://.');
+    }
+    if (!navigator.geolocation) {
+      throw new Error('Geolocation is not supported by your browser.');
+    }
+
+    let pos;
+    try {
+      pos = await getPositionWithOptions({
+        enableHighAccuracy: true,
+        timeout: 12000,
+        maximumAge: 0
+      });
+    } catch (err) {
+      if (err && err.code === 1) {
+        throw new Error('Location permission denied. Please allow location access in your mobile browser settings.');
+      }
+      try {
+        pos = await getPositionWithOptions({
+          enableHighAccuracy: false,
+          timeout: 15000,
+          maximumAge: 60000
+        });
+      } catch (fallbackErr) {
+        if (fallbackErr && fallbackErr.code === 1) {
+          throw new Error('Location permission denied. Please allow location access in your mobile browser settings.');
+        }
+        if (fallbackErr && fallbackErr.code === 3) {
+          throw new Error('GPS timed out on your device. Turn on Location/GPS and try again.');
+        }
+        throw new Error('Unable to detect device GPS location. Please check Location settings and try again.');
+      }
+    }
+
+    const lat = Number(pos.coords.latitude.toFixed(6));
+    const lng = Number(pos.coords.longitude.toFixed(6));
+    const accuracy = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : null;
+
+    const geo = await reverseGeocode(lat, lng);
+    const addr = (geo && geo.address) || {};
+    const area = addr.suburb || addr.neighbourhood || addr.quarter || addr.village || addr.town || addr.city_district || '';
+    const city = addr.city || addr.town || addr.state_district || addr.state || '';
+    const label = area || city || 'Current Mobile GPS';
+    const addressLine1 =
+      (geo && geo.display_name) ||
+      `GPS (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+
+    return { lat, lng, accuracy, label, addressLine1, area, city };
+  }
+
+  return { captureCoords, reverseGeocode };
+})();
+
 window.AlifStore = (function () {
   const savedAuth = JSON.parse(localStorage.getItem('alifmart_auth') || 'null');
   const savedCart = JSON.parse(localStorage.getItem('alifmart_cart') || '[]');
-  const savedLocation = JSON.parse(localStorage.getItem('alifmart_location') || 'null');
+  const rawSavedLocation = JSON.parse(localStorage.getItem('alifmart_location') || 'null');
+  const savedLocation = rawSavedLocation
+    ? {
+        source:
+          rawSavedLocation.source ||
+          (Number(rawSavedLocation.lat) === 17.389 && Number(rawSavedLocation.lng) === 78.462 ? 'default' : 'manual'),
+        accuracy: rawSavedLocation.accuracy || null,
+        gpsStatus: 'idle',
+        gpsError: '',
+        ...rawSavedLocation,
+        gpsStatus: 'idle',
+        gpsError: ''
+      }
+    : null;
 
   let sessionId = localStorage.getItem('alifmart_session_id');
   if (!sessionId) {
@@ -28,6 +119,10 @@ window.AlifStore = (function () {
           lng: 78.4620,
           label: 'Home (Chanchalguda)',
           addressLine1: '14-8-102 Chavni Main Road, Dabeerpura',
+          source: 'default',
+          accuracy: null,
+          gpsStatus: 'idle',
+          gpsError: '',
           serviceable: true,
           distanceKm: 0.8,
           radiusKm: 3.1,
@@ -84,6 +179,13 @@ window.AlifStore = (function () {
         state.location = { ...state.location, ...payload };
         localStorage.setItem('alifmart_location', JSON.stringify(state.location));
       },
+      SET_GPS_STATUS(state, { status, error = '' }) {
+        state.location = {
+          ...state.location,
+          gpsStatus: status,
+          gpsError: error
+        };
+      },
       SET_LOCATION_MODAL(state, open) {
         state.locationModalOpen = Boolean(open);
       },
@@ -121,7 +223,7 @@ window.AlifStore = (function () {
     },
 
     actions: {
-      async resolveWarehouseByCoords({ commit, state }, { lat, lng, label, addressLine1 }) {
+      async resolveWarehouseByCoords({ commit, state }, { lat, lng, label, addressLine1, source, accuracy }) {
         const query = `
           query NearestWarehouse($lat: Float!, $lng: Float!) {
             nearestWarehouse(lat: $lat, lng: $lng) {
@@ -137,6 +239,7 @@ window.AlifStore = (function () {
                 lng
                 status
                 distanceKm
+                radiusKm
               }
             }
           }
@@ -148,6 +251,8 @@ window.AlifStore = (function () {
           lng: Number(lng),
           label: label || state.location.label,
           addressLine1: addressLine1 || state.location.addressLine1,
+          source: source || state.location.source || 'manual',
+          accuracy: accuracy !== undefined ? accuracy : state.location.accuracy,
           serviceable: res.serviceable,
           distanceKm: res.distanceKm,
           radiusKm: res.radiusKm,
@@ -155,6 +260,29 @@ window.AlifStore = (function () {
           message: res.message
         });
         return res;
+      },
+
+      async detectCustomerLocation({ commit, dispatch }, { closeModal = false } = {}) {
+        commit('SET_GPS_STATUS', { status: 'detecting', error: '' });
+        try {
+          const coords = await window.AlifGeo.captureCoords();
+          const res = await dispatch('resolveWarehouseByCoords', {
+            lat: coords.lat,
+            lng: coords.lng,
+            label: coords.label,
+            addressLine1: coords.addressLine1,
+            accuracy: coords.accuracy,
+            source: 'gps'
+          });
+          commit('SET_GPS_STATUS', { status: 'success', error: '' });
+          if (closeModal) {
+            commit('SET_LOCATION_MODAL', false);
+          }
+          return { ok: true, coords, res };
+        } catch (err) {
+          commit('SET_GPS_STATUS', { status: 'error', error: err.message || 'Unable to detect mobile GPS location.' });
+          return { ok: false, error: err.message };
+        }
       },
 
       async syncCartToRedis({ state }) {

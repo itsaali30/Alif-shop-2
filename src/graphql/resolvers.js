@@ -61,6 +61,7 @@ async function formatAddressWithDistance(addr, prisma) {
     lng: Number(addr.Long ?? 78.462),
     isDefault: Boolean(addr.IsDefault),
     distanceKm: res.distanceKm,
+    radiusKm: res.radiusKm,
     nearestWarehouseID: res.warehouse ? res.warehouse.WarehouseID : null,
     nearestWarehouseName: res.warehouse ? res.warehouse.Name : null,
     isServiceable: Boolean(res.serviceable)
@@ -398,12 +399,13 @@ const resolvers = {
               lng: res.warehouse.Long,
               contact: res.warehouse.Contact,
               status: res.warehouse.Status,
-              distanceKm: res.distanceKm
+              distanceKm: res.distanceKm,
+              radiusKm: res.radiusKm
             }
           : null,
         message: res.serviceable
           ? `Delivering in 10 mins from ${res.warehouse.Name} (${res.distanceKm} km away)`
-          : 'Sorry, AlifMart is not serviceable at this location yet'
+          : `Sorry, AlifMart is not serviceable at this location yet (outside ${res.radiusKm} km radius)`
       };
     },
 
@@ -417,7 +419,8 @@ const resolvers = {
         lng: w.Long,
         contact: w.Contact,
         status: w.Status,
-        distanceKm: null
+        distanceKm: null,
+        radiusKm: w.RadiusKm != null && w.RadiusKm > 0 ? w.RadiusKm : 3.1
       }));
     },
 
@@ -997,7 +1000,7 @@ const resolvers = {
       return true;
     },
 
-    createOrderFromCart: async (_, { customerID, warehouseID, addressID, deliveryAddress, couponCode, items }, { prisma }) => {
+    createOrderFromCart: async (_, { customerID, warehouseID, addressID, deliveryAddress, lat, lng, couponCode, items }, { prisma }) => {
       if (!items || items.length === 0) throw new Error('Cart is empty');
       const validation = await validateItemsAgainstWarehouse(items, warehouseID, prisma, customerID);
       if (!validation.valid) {
@@ -1026,24 +1029,31 @@ const resolvers = {
       if (!floorStore) throw new Error(`No active dark store found for Warehouse #${warehouseID}`);
 
       let resolvedAddressId = addressID || 0;
+      const hasClientCoords = Number.isFinite(Number(lat)) && Number.isFinite(Number(lng));
       if (!resolvedAddressId) {
         const defaultAddr = await prisma.customerAddresses.findFirst({
           where: { CustomerID: customerID },
           orderBy: [{ IsDefault: 'desc' }, { AddressID: 'asc' }]
         });
-        if (defaultAddr) {
+        const coordsMatchDefault =
+          defaultAddr &&
+          hasClientCoords &&
+          Math.abs(Number(defaultAddr.Lat) - Number(lat)) < 0.0005 &&
+          Math.abs(Number(defaultAddr.Long) - Number(lng)) < 0.0005;
+
+        if (defaultAddr && (!hasClientCoords || coordsMatchDefault)) {
           resolvedAddressId = defaultAddr.AddressID;
         } else {
           const createdAddr = await prisma.customerAddresses.create({
             data: {
               CustomerID: customerID,
-              Label: 'Checkout Address',
-              AddressLine1: deliveryAddress || 'Chanchalguda, Hyderabad',
-              Area: 'Chanchalguda',
+              Label: hasClientCoords ? 'Live Delivery Location' : 'Checkout Address',
+              AddressLine1: deliveryAddress || (hasClientCoords ? `GPS (${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)})` : 'Chanchalguda, Hyderabad'),
+              Area: hasClientCoords ? 'Mobile GPS' : 'Chanchalguda',
               City: 'Hyderabad',
-              Lat: 17.389,
-              Long: 78.462,
-              IsDefault: true
+              Lat: hasClientCoords ? Number(lat) : (defaultAddr ? defaultAddr.Lat : 17.389),
+              Long: hasClientCoords ? Number(lng) : (defaultAddr ? defaultAddr.Long : 78.462),
+              IsDefault: !defaultAddr
             }
           });
           resolvedAddressId = createdAddr.AddressID;

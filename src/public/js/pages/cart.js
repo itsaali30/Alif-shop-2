@@ -71,8 +71,8 @@ window.AlifPages.Cart = {
       error.value = '';
       try {
         const data = await window.AlifGraphQL.request(
-          `mutation CreateOrder($customerID: Int!, $warehouseID: Int!, $deliveryAddress: String, $couponCode: String, $items: [CartItemInput!]!) {
-            createOrderFromCart(customerID: $customerID, warehouseID: $warehouseID, deliveryAddress: $deliveryAddress, couponCode: $couponCode, items: $items) {
+          `mutation CreateOrder($customerID: Int!, $warehouseID: Int!, $deliveryAddress: String, $lat: Float, $lng: Float, $couponCode: String, $items: [CartItemInput!]!) {
+            createOrderFromCart(customerID: $customerID, warehouseID: $warehouseID, deliveryAddress: $deliveryAddress, lat: $lat, lng: $lng, couponCode: $couponCode, items: $items) {
               orderID orderNo finalAmount status
             }
           }`,
@@ -80,6 +80,8 @@ window.AlifPages.Cart = {
             customerID: customerId.value,
             warehouseID: warehouseId.value,
             deliveryAddress: location.value.addressLine1,
+            lat: location.value.lat,
+            lng: location.value.lng,
             couponCode: couponCode.value,
             items: cartItems.value.map((i) => ({ productID: i.productID, variantID: i.variantID, qty: i.qty }))
           }

@@ -8,6 +8,7 @@ const typeDefs = `#graphql
     contact: String
     status: String
     distanceKm: Float
+    radiusKm: Float
   }
 
   type ServiceabilityResult {
@@ -86,6 +87,7 @@ const typeDefs = `#graphql
     lng: Float!
     isDefault: Boolean!
     distanceKm: Float
+    radiusKm: Float
     nearestWarehouseID: Int
     nearestWarehouseName: String
     isServiceable: Boolean!
@@ -422,7 +424,7 @@ const typeDefs = `#graphql
     createSupportTicket(customerID: Int!, orderID: Int, category: String!, subject: String!, message: String!): SupportTicket!
     markNotificationRead(notificationID: Int!): Boolean!
     syncSessionCart(sessionID: String!, warehouseID: Int!, items: [CartItemInput!]!): Boolean!
-    createOrderFromCart(customerID: Int!, warehouseID: Int!, addressID: Int, deliveryAddress: String, couponCode: String, items: [CartItemInput!]!): CreateOrderResult!
+    createOrderFromCart(customerID: Int!, warehouseID: Int!, addressID: Int, deliveryAddress: String, lat: Float, lng: Float, couponCode: String, items: [CartItemInput!]!): CreateOrderResult!
     initiatePaymentLock(orderID: Int!, paymentMethod: String!): PaymentInitResult!
     confirmPayment(orderID: Int!, paymentID: Int!, status: String): PaymentConfirmResult!
     repeatOrder(orderID: Int!, warehouseID: Int!): RepeatOrderResult!

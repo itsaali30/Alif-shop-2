@@ -1,4 +1,17 @@
 (function () {
+  // Mobile browsers block navigator.geolocation on http:// non-localhost links (e.g. http://*.ngrok-free.app).
+  // Automatically upgrade ngrok HTTP URLs to HTTPS so mobile GPS works seamlessly.
+  if (window.location.protocol === 'http:' && /ngrok/i.test(window.location.hostname)) {
+    window.location.replace(
+      'https://' +
+        window.location.host +
+        window.location.pathname +
+        window.location.search +
+        window.location.hash
+    );
+    return;
+  }
+
   const P = window.AlifPages;
   const C = window.AlifComponents;
 
@@ -63,11 +76,18 @@
   const app = Vue.createApp({
     setup() {
       const store = Vuex.useStore();
-      Vue.onMounted(() => {
-        store.dispatch('resolveWarehouseByCoords', {
-          lat: store.state.location.lat,
-          lng: store.state.location.lng
-        }).catch(() => {});
+      Vue.onMounted(async () => {
+        try {
+          await store.dispatch('resolveWarehouseByCoords', {
+            lat: store.state.location.lat,
+            lng: store.state.location.lng
+          });
+        } catch (_) {}
+
+        // Automatically capture customer's mobile/browser GPS unless they explicitly locked a manual/saved address
+        if (store.state.location.source !== 'manual' && store.state.location.source !== 'address') {
+          store.dispatch('detectCustomerLocation').catch(() => {});
+        }
       });
       return {};
     }

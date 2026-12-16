@@ -52,12 +52,13 @@ window.AlifPages.Login = {
           );
         }
         const defAddr = (data.login.addresses || []).find((a) => a.isDefault) || data.login.addresses?.[0];
-        if (defAddr) {
+        if (defAddr && store.state.location.source !== 'gps' && store.state.location.source !== 'manual') {
           await store.dispatch('resolveWarehouseByCoords', {
             lat: defAddr.lat,
             lng: defAddr.lng,
             label: defAddr.label,
-            addressLine1: defAddr.addressLine1
+            addressLine1: defAddr.addressLine1,
+            source: 'address'
           });
         }
         router.push('/home');

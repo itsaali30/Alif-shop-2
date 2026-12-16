@@ -2,8 +2,17 @@ const Redis = require('ioredis');
 const { getVariantUom } = require('./uomStock');
 
 const REDIS_URL = process.env.REDIS_URL || 'redis://localhost:6379';
-const MAX_RADIUS_KM = 3.1;
+const DEFAULT_RADIUS_KM = 3.1;
+const MAX_RADIUS_KM = DEFAULT_RADIUS_KM;
 const LOCK_TTL_SECONDS = 300; // 5-minute checkout lock
+
+function getWarehouseRadiusKm(wh, overrideRadiusKm = null) {
+  if (overrideRadiusKm != null && Number.isFinite(Number(overrideRadiusKm)) && Number(overrideRadiusKm) > 0) {
+    return Number(overrideRadiusKm);
+  }
+  const r = Number(wh && wh.RadiusKm);
+  return Number.isFinite(r) && r > 0 ? r : DEFAULT_RADIUS_KM;
+}
 
 const GEO_KEY = 'alifmart:warehouses:geo';
 const memoryFallback = {
@@ -79,69 +88,90 @@ async function syncWarehousesGeo(prisma) {
   return warehouses;
 }
 
-async function findNearestWarehouseWithinRadius(lat, lng, prisma, radiusKm = MAX_RADIUS_KM) {
+async function findNearestWarehouseWithinRadius(lat, lng, prisma, overrideRadiusKm = null) {
   const parsedLat = Number(lat);
   const parsedLng = Number(lng);
+  const fallbackRadius = getWarehouseRadiusKm(null, overrideRadiusKm);
   if (!Number.isFinite(parsedLat) || !Number.isFinite(parsedLng)) {
-    return { serviceable: false, warehouse: null, distanceKm: null, radiusKm };
+    return { serviceable: false, warehouse: null, distanceKm: null, radiusKm: fallbackRadius };
   }
 
-  await syncWarehousesGeo(prisma);
+  const warehouses = await syncWarehousesGeo(prisma);
+  const whById = new Map(warehouses.map((w) => [String(w.WarehouseID), w]));
+  const maxConfiguredRadius = warehouses.reduce(
+    (max, w) => Math.max(max, getWarehouseRadiusKm(w, overrideRadiusKm)),
+    fallbackRadius
+  );
 
   if (redis && redisReady) {
     try {
-      // GEORADIUS key lng lat radius km WITHDIST WITHCOORD ASC COUNT 1
+      // Search up to the largest configured warehouse radius, sorted nearest-first
       const results = await redis.georadius(
         GEO_KEY,
         parsedLng,
         parsedLat,
-        radiusKm,
+        maxConfiguredRadius,
         'km',
         'WITHDIST',
         'WITHCOORD',
-        'ASC',
-        'COUNT',
-        1
+        'ASC'
       );
 
       if (results && results.length > 0) {
-        const [memberId, distStr] = results[0];
-        const distanceKm = parseFloat(parseFloat(distStr).toFixed(2));
-        let whJson = await redis.get(`alifmart:warehouse:${memberId}`);
-        let warehouse = whJson ? JSON.parse(whJson) : null;
-        if (!warehouse) {
-          warehouse = await prisma.warehouses.findUnique({
-            where: { WarehouseID: parseInt(memberId, 10) }
-          });
-        }
-        if (warehouse && distanceKm <= radiusKm) {
-          return {
-            serviceable: true,
-            warehouse,
-            distanceKm,
-            radiusKm
-          };
+        for (const [memberId, distStr] of results) {
+          const distanceKm = parseFloat(parseFloat(distStr).toFixed(2));
+          let warehouse = whById.get(String(memberId)) || null;
+          if (!warehouse) {
+            const whJson = await redis.get(`alifmart:warehouse:${memberId}`);
+            warehouse = whJson ? JSON.parse(whJson) : null;
+          }
+          if (!warehouse) {
+            warehouse = await prisma.warehouses.findUnique({
+              where: { WarehouseID: parseInt(memberId, 10) }
+            });
+          }
+          if (warehouse) {
+            const whRadius = getWarehouseRadiusKm(warehouse, overrideRadiusKm);
+            if (distanceKm <= whRadius) {
+              return {
+                serviceable: true,
+                warehouse,
+                distanceKm,
+                radiusKm: whRadius
+              };
+            }
+          }
         }
       }
 
-      // Not within 3.1 km: find closest overall for helpful UI info
+      // Not within any warehouse's configured radius: find closest overall for helpful UI info
       const anyNearest = await redis.georadius(
         GEO_KEY,
         parsedLng,
         parsedLat,
-        500,
+        1000,
         'km',
         'WITHDIST',
         'ASC',
         'COUNT',
         1
       );
-      const nearestDist = anyNearest && anyNearest.length > 0 ? parseFloat(parseFloat(anyNearest[0][1]).toFixed(2)) : null;
+      if (anyNearest && anyNearest.length > 0) {
+        const nearestId = String(anyNearest[0][0]);
+        const nearestDist = parseFloat(parseFloat(anyNearest[0][1]).toFixed(2));
+        const nearestWh = whById.get(nearestId) || null;
+        return {
+          serviceable: false,
+          warehouse: null,
+          distanceKm: nearestDist,
+          radiusKm: getWarehouseRadiusKm(nearestWh, overrideRadiusKm)
+        };
+      }
       return {
         serviceable: false,
         warehouse: null,
-        distanceKm: nearestDist,
-        radiusKm
+        distanceKm: null,
+        radiusKm: fallbackRadius
       };
     } catch (err) {
       console.warn('⚠️ Redis GEORADIUS error, falling back to Haversine:', err.message);
@@ -149,30 +179,31 @@ async function findNearestWarehouseWithinRadius(lat, lng, prisma, radiusKm = MAX
   }
 
   // Fallback Haversine
-  let best = null;
-  let bestDist = Infinity;
+  const candidates = [];
   for (const wh of memoryFallback.geo.values()) {
     const d = haversineKm(parsedLat, parsedLng, wh.Lat, wh.Long);
-    if (d < bestDist) {
-      bestDist = d;
-      best = wh;
+    candidates.push({ wh, d });
+  }
+  candidates.sort((a, b) => a.d - b.d);
+
+  for (const { wh, d } of candidates) {
+    const whRadius = getWarehouseRadiusKm(wh, overrideRadiusKm);
+    if (d <= whRadius) {
+      return {
+        serviceable: true,
+        warehouse: wh,
+        distanceKm: parseFloat(d.toFixed(2)),
+        radiusKm: whRadius
+      };
     }
   }
 
-  if (best && bestDist <= radiusKm) {
-    return {
-      serviceable: true,
-      warehouse: best,
-      distanceKm: parseFloat(bestDist.toFixed(2)),
-      radiusKm
-    };
-  }
-
+  const closest = candidates[0] || null;
   return {
     serviceable: false,
     warehouse: null,
-    distanceKm: Number.isFinite(bestDist) ? parseFloat(bestDist.toFixed(2)) : null,
-    radiusKm
+    distanceKm: closest ? parseFloat(closest.d.toFixed(2)) : null,
+    radiusKm: getWarehouseRadiusKm(closest ? closest.wh : null, overrideRadiusKm)
   };
 }
 
